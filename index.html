@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login Admin | POS Kasir Toko</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body class="login-body">
+<div class="login-wrap">
+    <div class="login-hero d-none d-md-flex">
+        <div>
+            <i class="bi bi-shop display-4"></i>
+            <h2 class="mt-3">POS Kasir Toko</h2>
+            <p class="mb-0">Kelola penjualan, stok, dan laporan toko dalam satu aplikasi.</p>
+        </div>
+    </div>
+
+    <div class="login-card">
+        <h3 class="mb-1">Masuk sebagai Admin</h3>
+        <p class="text-muted mb-4">Gunakan akun admin untuk melanjutkan.</p>
+
+        <div id="loginError" class="alert alert-danger py-2 d-none" role="alert"></div>
+
+        <form id="loginForm" autocomplete="off" novalidate>
+            <div class="mb-3">
+                <label class="form-label" for="username">Username</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-person"></i></span>
+                    <input type="text" class="form-control" id="username" name="username" required autofocus>
+                </div>
+            </div>
+            <div class="mb-4">
+                <label class="form-label" for="password">Password</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                    <input type="password" class="form-control" id="password" name="password" required>
+                    <button class="btn btn-outline-secondary" type="button" id="togglePw" aria-label="Tampilkan password">
+                        <i class="bi bi-eye"></i>
+                    </button>
+                </div>
+            </div>
+            <button class="btn btn-primary w-100 py-2" type="submit" id="btnLogin">Masuk</button>
+        </form>
+        <p class="small text-muted mt-4 mb-0">Akun awal: admin / admin123 (ubah setelah login).</p>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="assets/js/common.js"></script>
+<script>
+    // Jika sudah login, langsung ke dashboard
+    api('auth.php?action=me').then(me => {
+        if (me.logged_in) location.replace('dashboard.html');
+    }).catch(() => {});
+
+    bindTogglePassword(document.getElementById('togglePw'), document.getElementById('password'));
+
+    document.getElementById('loginForm').addEventListener('submit', async e => {
+        e.preventDefault();
+        const err = document.getElementById('loginError');
+        const btn = document.getElementById('btnLogin');
+        err.classList.add('d-none');
+        btn.disabled = true;
+        btn.textContent = 'Memproses...';
+        try {
+            await api('auth.php?action=login', {
+                method: 'POST',
+                body: {
+                    username: document.getElementById('username').value.trim(),
+                    password: document.getElementById('password').value
+                }
+            });
+            location.href = 'dashboard.html';
+        } catch (ex) {
+            err.textContent = ex.message;
+            err.classList.remove('d-none');
+            btn.disabled = false;
+            btn.textContent = 'Masuk';
+        }
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pengaturan Akun | POS Kasir Toko</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<div id="app"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="assets/js/common.js"></script>
+<script>
+(async () => {
+    const me = await requireAuth();
+    const c = renderLayout('pengaturan', 'Pengaturan Akun');
+
+    // Tombol tampilkan/sembunyikan password di setiap kolom password
+    const passwordField = (id, label, name) => `
+        <div class="col-12">
+            <label class="form-label">${label}</label>
+            <div class="input-group">
+                <input type="password" class="form-control" id="${id}" name="${name}" required>
+                <button class="btn btn-outline-secondary" type="button" data-toggle="${id}" aria-label="Tampilkan password"><i class="bi bi-eye"></i></button>
+            </div>
+        </div>`;
+
+    c.innerHTML = `
+    <div class="row g-4">
+        <div class="col-lg-6"><div class="card section-card"><div class="card-body">
+            <h5 class="mb-3">Ubah Username &amp; Nama</h5>
+            <form id="formProfil" class="row g-3" novalidate>
+                <div class="col-12"><label class="form-label">Username</label>
+                    <input class="form-control" name="username" value="${esc(me.username)}" required></div>
+                <div class="col-12"><label class="form-label">Nama Lengkap</label>
+                    <input class="form-control" name="nama" value="${esc(me.nama)}" required></div>
+                ${passwordField('pwProfil', 'Password Saat Ini <span class="text-danger">*</span>', 'password_sekarang')}
+                <div class="col-12"><button class="btn btn-primary" type="submit">Simpan Perubahan</button></div>
+            </form>
+        </div></div></div>
+
+        <div class="col-lg-6">
+            <div class="card section-card"><div class="card-body">
+                <h5 class="mb-3">Ubah Password</h5>
+                <form id="formPassword" class="row g-3" novalidate>
+                    ${passwordField('pwLama', 'Password Saat Ini <span class="text-danger">*</span>', 'password_sekarang')}
+                    ${passwordField('pwBaru', 'Password Baru (min. 6 karakter)', 'password_baru')}
+                    ${passwordField('pwKonfirm', 'Konfirmasi Password Baru', 'konfirmasi_password')}
+                    <div class="col-12"><button class="btn btn-primary" type="submit">Ubah Password</button></div>
+                </form>
+            </div></div>
+            <div class="card section-card mt-4"><div class="card-body d-flex justify-content-between align-items-center">
+                <span>Keluar dari akun ini.</span>
+                <button class="btn btn-outline-danger" id="btnKeluar"><i class="bi bi-box-arrow-right"></i> Logout</button>
+            </div></div>
+        </div>
+    </div>`;
+
+    c.querySelectorAll('[data-toggle]').forEach(btn => {
+        bindTogglePassword(btn, document.getElementById(btn.dataset.toggle));
+    });
+
+    document.getElementById('formProfil').addEventListener('submit', async e => {
+        e.preventDefault();
+        const f = e.target;
+        try {
+            const res = await api('auth.php?action=profil', { method: 'POST', body: {
+                username: f.elements.username.value.trim(),
+                nama: f.elements.nama.value.trim(),
+                password_sekarang: f.elements.password_sekarang.value,
+            }});
+            Session.nama = res.nama;
+            toast(res.message);
+            f.elements.password_sekarang.value = '';
+        } catch (err) {
+            toast(err.message, 'error');
+        }
+    });
+
+    document.getElementById('formPassword').addEventListener('submit', async e => {
+        e.preventDefault();
+        const f = e.target;
+        try {
+            const res = await api('auth.php?action=password', { method: 'POST', body: {
+                password_sekarang: f.elements.password_sekarang.value,
+                password_baru: f.elements.password_baru.value,
+                konfirmasi_password: f.elements.konfirmasi_password.value,
+            }});
+            toast(res.message);
+            f.reset();
+        } catch (err) {
+            toast(err.message, 'error');
+        }
+    });
+
+    document.getElementById('btnKeluar').addEventListener('click', logout);
+})();
+</script>
+</body>
+</html>

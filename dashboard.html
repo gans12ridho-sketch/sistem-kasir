@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | POS Kasir Toko</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<div id="app"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="assets/js/common.js"></script>
+<script>
+(async () => {
+    await requireAuth();
+    const c = renderLayout('dashboard', 'Dashboard');
+    c.innerHTML = `
+        <div class="row g-3 mb-4" id="kartu"></div>
+        <div class="row g-3">
+            <div class="col-lg-7">
+                <div class="card section-card h-100"><div class="card-body">
+                    <h5 class="mb-3">Grafik Penjualan 7 Hari Terakhir</h5>
+                    <canvas id="grafik" height="120"></canvas>
+                </div></div>
+            </div>
+            <div class="col-lg-5">
+                <div class="card section-card h-100"><div class="card-body">
+                    <h5 class="mb-3">Riwayat Transaksi Terbaru</h5>
+                    <ul class="list-unstyled mb-0 recent-list" id="terbaru"></ul>
+                </div></div>
+            </div>
+        </div>`;
+
+    const d = await api('dashboard.php');
+
+    const kartu = [
+        ['bi-cash-stack', 'primary', 'Penjualan Hari Ini', rupiah(d.omzet_hari)],
+        ['bi-receipt', 'success', 'Jumlah Transaksi Hari Ini', d.jml_hari],
+        ['bi-box-seam', 'info', 'Total Produk', d.total_produk],
+        ['bi-archive', 'warning', 'Total Stok Barang', angka(d.total_stok)],
+        ['bi-graph-up-arrow', 'secondary', 'Total Pendapatan', rupiah(d.pendapatan)],
+        ['bi-exclamation-triangle', 'danger', 'Stok Menipis (≤ 5)', d.stok_menipis + ' produk'],
+    ];
+    document.getElementById('kartu').innerHTML = kartu.map(([icon, warna, label, nilai]) => `
+        <div class="col-6 col-xl-4">
+            <div class="stat-card">
+                <div class="stat-icon bg-${warna}-subtle text-${warna}"><i class="bi ${icon}"></i></div>
+                <div><small>${label}</small><h4>${nilai}</h4></div>
+            </div>
+        </div>`).join('');
+
+    new Chart(document.getElementById('grafik'), {
+        type: 'bar',
+        data: {
+            labels: d.grafik.labels,
+            datasets: [{ label: 'Penjualan (Rp)', data: d.grafik.data, backgroundColor: '#2563eb', borderRadius: 6 }]
+        },
+        options: {
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true, ticks: { callback: v => 'Rp ' + Number(v).toLocaleString('id-ID') } } }
+        }
+    });
+
+    const list = document.getElementById('terbaru');
+    if (!d.terbaru.length) {
+        list.innerHTML = '<p class="text-muted">Belum ada transaksi. Mulai dari menu Kasir.</p>';
+    }
+    list.innerHTML = d.terbaru.map(t => `
+        <li>
+            <div>
+                <strong>${esc(t.kode_transaksi)}</strong>
+                <div class="small text-muted">${tanggalWaktu(t.tanggal)} · ${esc(t.pelanggan_nama || 'Umum')}</div>
+            </div>
+            <div class="text-end">
+                <div class="fw-semibold">${rupiah(t.total)}</div>
+                <span class="badge bg-light text-dark border">${esc(t.metode.charAt(0).toUpperCase() + t.metode.slice(1))}</span>
+            </div>
+        </li>`).join('');
+})();
+</script>
+</body>
+</html>

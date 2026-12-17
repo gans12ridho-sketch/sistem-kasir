@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laporan Penjualan | POS Kasir Toko</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<div id="app"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="assets/js/common.js"></script>
+<script>
+(async () => {
+    await requireAuth();
+    const c = renderLayout('laporan', 'Laporan Penjualan');
+    const hariIni = new Date().toISOString().slice(0, 10);
+
+    c.innerHTML = `
+    <div class="card section-card mb-4 no-print"><div class="card-body">
+        <form id="formLaporan" class="row g-2 align-items-end">
+            <div class="col-6 col-md-3">
+                <label class="form-label small">Jenis Laporan</label>
+                <select class="form-select" name="periode">
+                    <option value="harian">Harian</option>
+                    <option value="mingguan">Mingguan</option>
+                    <option value="bulanan">Bulanan</option>
+                </select>
+            </div>
+            <div class="col-6 col-md-3">
+                <label class="form-label small">Tanggal acuan</label>
+                <input type="date" class="form-control" name="tanggal" value="${hariIni}">
+            </div>
+            <div class="col-12 col-md-3"><button class="btn btn-primary w-100"><i class="bi bi-arrow-repeat"></i> Tampilkan</button></div>
+            <div class="col-12 col-md-3"><button type="button" class="btn btn-outline-secondary w-100" id="btnCetak"><i class="bi bi-printer"></i> Cetak Laporan</button></div>
+        </form>
+    </div></div>
+    <div id="hasil"></div>`;
+
+    const form = document.getElementById('formLaporan');
+    const hasil = document.getElementById('hasil');
+
+    async function muat() {
+        const qs = new URLSearchParams(new FormData(form)).toString();
+        const d = await api('laporan.php?' + qs);
+        const rata = d.jml ? d.omzet / d.jml : 0;
+        hasil.innerHTML = `
+        <div class="mb-3">
+            <h5 class="mb-0">Laporan Penjualan ${esc(d.periode.charAt(0).toUpperCase() + d.periode.slice(1))}</h5>
+            <small class="text-muted">${esc(d.judul)}</small>
+        </div>
+        <div class="row g-3 mb-4">
+            <div class="col-6 col-lg-3"><div class="stat-card"><div><small>Total Omzet</small><h4>${rupiah(d.omzet)}</h4></div></div></div>
+            <div class="col-6 col-lg-3"><div class="stat-card"><div><small>Total Transaksi</small><h4>${d.jml}</h4></div></div></div>
+            <div class="col-6 col-lg-3"><div class="stat-card"><div><small>Item Terjual</small><h4>${d.item_terjual}</h4></div></div></div>
+            <div class="col-6 col-lg-3"><div class="stat-card"><div><small>Rata-rata per Transaksi</small><h4>${rupiah(rata)}</h4></div></div></div>
+        </div>
+        <div class="row g-3">
+            <div class="col-lg-5"><div class="card section-card h-100"><div class="card-body">
+                <h5 class="mb-3">Produk Terlaris</h5>
+                <table class="table table-sm mb-0">
+                    <thead><tr><th>#</th><th>Produk</th><th class="text-end">Qty</th><th class="text-end">Omzet</th></tr></thead>
+                    <tbody>${d.terlaris.length ? d.terlaris.map((t, i) => `<tr><td>${i + 1}</td><td>${esc(t.nama_produk)}</td>
+                        <td class="text-end">${Number(t.qty)}</td><td class="text-end">${rupiah(t.omzet)}</td></tr>`).join('')
+                        : '<tr><td colspan="4" class="text-muted text-center">Belum ada penjualan.</td></tr>'}</tbody>
+                </table>
+            </div></div></div>
+            <div class="col-lg-7"><div class="card section-card h-100"><div class="card-body">
+                <h5 class="mb-3">Detail Riwayat Transaksi</h5>
+                <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0">
+                    <thead><tr><th>Kode</th><th>Waktu</th><th>Pelanggan</th><th>Metode</th><th class="text-end">Total</th></tr></thead>
+                    <tbody>${d.detail.length ? d.detail.map(x => `<tr><td>${esc(x.kode_transaksi)}</td><td>${tanggalWaktu(x.tanggal)}</td>
+                        <td>${esc(x.pelanggan_nama || 'Umum')}</td><td>${esc(x.metode)}</td><td class="text-end">${rupiah(x.total)}</td></tr>`).join('')
+                        : '<tr><td colspan="5" class="text-muted text-center">Tidak ada transaksi.</td></tr>'}</tbody>
+                    ${d.detail.length ? `<tfoot><tr class="fw-bold"><td colspan="4" class="text-end">Total</td><td class="text-end">${rupiah(d.omzet)}</td></tr></tfoot>` : ''}
+                </table>
+                </div>
+            </div></div></div>
+        </div>`;
+    }
+
+    form.addEventListener('submit', e => { e.preventDefault(); muat().catch(err => toast(err.message, 'error')); });
+    document.getElementById('btnCetak').addEventListener('click', () => window.print());
+    muat().catch(err => toast(err.message, 'error'));
+})();
+</script>
+</body>
+</html>
