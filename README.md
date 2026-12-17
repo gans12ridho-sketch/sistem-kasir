@@ -3,13 +3,22 @@
 Aplikasi kasir toko berbasis web. Tampilan dan logika ada di file HTML dan JavaScript,
 sedangkan PHP hanya berfungsi sebagai API yang mengambil dan menyimpan data di MySQL.
 
-## Cara Instalasi (XAMPP)
-1. Ekstrak `pos-toko.zip`, lalu pindahkan folder `pos-toko` ke `C:\xampp\htdocs\`.
-2. Jalankan **Apache** dan **MySQL** di XAMPP Control Panel.
-3. Buka `http://localhost/phpmyadmin`, pilih **Import**, lalu pilih `database/pos_toko.sql` dan klik **Go**.
-4. Jika user/password MySQL berbeda, sesuaikan `config/database.php`.
-5. Buka `http://localhost/pos-toko/index.html`.
-
+Gambaran Penggunaan Sistem Kasir
+Berikut gambaran alur penggunaan sistem kasir:
+1. Login ke sistem
+   Pengguna masuk menggunakan akun yang sudah tersedia. Untuk pertama kali, akun yang dapat digunakan adalah username admin dan password admin123.
+2. Melihat dashboard
+   Setelah berhasil login, pengguna akan diarahkan ke halaman dashboard untuk melihat informasi dan ringkasan data toko.
+3. Mengelola data toko
+   Pengguna dapat menambahkan, mengubah, menghapus, dan mencari data produk, kategori, pelanggan, serta supplier melalui menu yang tersedia.
+4. Mengelola stok barang
+   Menu stok digunakan untuk melihat jumlah persediaan dan mencatat barang yang masuk. Stok juga akan berkurang secara otomatis ketika transaksi berhasil disimpan.
+5. Melakukan transaksi penjualan
+   Pada halaman kasir, pengguna dapat melakukan transaksi berdasarkan produk yang dijual. Sistem akan menyimpan transaksi ke database setelah proses pembayaran diselesaikan.
+6. Mencetak struk pembayaran
+   Setelah transaksi berhasil, pengguna dapat membuka halaman struk untuk melihat dan mencetak bukti pembayaran.
+7. Melihat riwayat dan laporan
+   Pengguna dapat memeriksa transaksi yang sudah dilakukan melalui menu riwayat transaksi dan melihat hasil penjualan melalui menu laporan.m
 Login awal: **admin** / **admin123**. Segera ubah lewat menu Pengaturan Akun.
 
 ## Struktur Folder
