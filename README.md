@@ -6,7 +6,7 @@ sedangkan PHP hanya berfungsi sebagai API yang mengambil dan menyimpan data di M
 Gambaran Penggunaan Sistem Kasir
 Berikut gambaran alur penggunaan sistem kasir:
 1. Login ke sistem
-   Pengguna masuk menggunakan akun yang sudah tersedia. Untuk pertama kali, akun yang dapat digunakan adalah username admin dan password admin123.
+   Pengguna masuk menggunakan akun yang sudah tersedia. Untuk pertama kali, akun yang dapat digunakan adalah username kasiradmin dan password kasir123.
 2. Melihat dashboard
    Setelah berhasil login, pengguna akan diarahkan ke halaman dashboard untuk melihat informasi dan ringkasan data toko.
 3. Mengelola data toko
@@ -19,7 +19,7 @@ Berikut gambaran alur penggunaan sistem kasir:
    Setelah transaksi berhasil, pengguna dapat membuka halaman struk untuk melihat dan mencetak bukti pembayaran.
 7. Melihat riwayat dan laporan
    Pengguna dapat memeriksa transaksi yang sudah dilakukan melalui menu riwayat transaksi dan melihat hasil penjualan melalui menu laporan.m
-Login awal: **admin** / **admin123**. Segera ubah lewat menu Pengaturan Akun.
+Login awal: **kasiradmin** / **kasir123**. Segera ubah lewat menu Pengaturan Akun.
 
 ## Struktur Folder
 ```
